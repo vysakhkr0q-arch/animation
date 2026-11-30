@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashCart Sign In</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="auth-frame">
+        <header class="logo">
+            <img src="logo.png" alt="FlashCart Logo">
+            <h1>FlashCart</h1>
+            <p>Everything you need, in one cart</p>
+        </header>
+
+        <main class="login-box">
+            <h2><u>Sign In</u></h2>
+
+            <form id="signInForm">
+                <label for="email">Email or mobile number:</label>
+                <input id="email" name="email" type="text" placeholder="Enter your email or phone number">
+
+                <label for="password">Password:</label>
+                <input id="password" name="password" type="password" placeholder="Enter your password">
+
+                <button class="sign-in-button" type="submit"><i class="fa fa-sign-in" aria-hidden="true"></i> Sign In</button>
+            </form>
+
+            <hr>
+            <p class="help">New to FlashCart?</p>
+            <button class="create-account" id="createAccount" type="button">Create your FlashCart account</button>
+            <p id="message" role="status"></p>
+        </main>
+    </div>
+
+    <footer>
+        <p class="terms">
+            By continuing, you agree to FlashCart's
+            <a href="#terms">Terms of Use</a> and
+            <a href="#privacy">Privacy Notice</a>.
+        </p>
+        <p class="copyright">© 2026 FlashCart. All rights reserved.</p>
+          <div class="social-icons">
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        const signInForm = document.getElementById("signInForm");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+
+        signInForm.addEventListener("submit", (event) => {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (email && password) {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (!email && !password) {
+                alert("Please enter your email or mobile number and password.");
+            } else if (!email) {
+                alert("Please enter your email or mobile number.");
+                emailInput.focus();
+            } else {
+                alert("Please enter your password.");
+                passwordInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>

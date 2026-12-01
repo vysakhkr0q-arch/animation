@@ -11,8 +11,22 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="search.js" defer></script>
     <script src="addtocart.js" defer></script>
+    <script src="loading.js" defer></script>
 </head>
 <body>
+    <!-- Loading screen -->
+    <div id="loader" role="status" aria-live="polite">
+        <div class="loader-content">
+            <img class="loader-cart" src="logo.png" alt="FlashCart Logo">
+            <h1>FlashCart</h1>
+            <p>Everything you need, in one cart</p>
+            <div class="progress-track">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p class="loading-percent">Loading... <span id="percent">0</span>%</p>
+        </div>
+    </div>
+
     <header class="topbar">
         <div class="brand">
             <img src="logo.png" alt="FlashCart Logo">
@@ -21,7 +35,7 @@
                 <p>Everything you need, in one cart</p>
             </div>
         </div>
-        <button class="wish-header-btn" onclick="toggleWishPanel()">Wishlist(<span id="wish-count">0</span>)</button>
+        <button type="button" class="wish-header-btn" id="wishHeaderToggle">Wishlist(<span id="wish-count">0</span>)</button>
     </header>
 
     <nav class="login-header" aria-label="Account">
@@ -95,9 +109,6 @@
 
             <section class="products" aria-label="Products">
                 <article class="product-card" data-category="electronics" data-rating="4.8" data-newest="14">
-                    <button class="wish-btn" data-name="laptop">&#9825;</button>
-                 
-                        <i class="fa-regular fa-heart" aria-hidden="true"></i>
                     <img src="laptop.png" alt="Laptop">
                     <h3>Laptop</h3>
                     <p class="price">₹80000</p>
@@ -225,7 +236,6 @@
         </div>
     </aside>
     <div class="cart-toast" id="cartToast" role="status" aria-live="polite"></div>
-
     <footer>
         <p class="terms">
             By continuing, you agree to FlashCart's
@@ -242,22 +252,17 @@
         </div>
     </footer>
 
-    <div id="loader">
-        <div class="loader-glow"></div>
-        <div class="glass-slab">
-            <img src="logo.png" alt="FlashCart Logo">
-            <h1>FlashCart</h1>
-            <p>Everything you need, in one cart</p>
-        </div>
-    </div>
+  
 
-    <div id=""wish-panel" class="wish-panel">
-    <div class="wish-panel</div>
-    <h3>Wishlist</h3>
-    <button onclick="toggleWishPanel()">><</button>
-    </div><div><ul id="wish-list"></ul>
-        <ul id="wish-items"></ul>
-        <p id="wish-empty">No saved items yet</p>
+    <div id="wish-panel" class="wish-panel" aria-label="Wishlist">
+        <div class="wish-panel-header">
+            <h3>Wishlist</h3>
+            <button type="button" id="wishPanelClose" aria-label="Close wishlist">×</button>
+        </div>
+        <div class="wish-panel-body">
+            <ul id="wish-items"></ul>
+            <p id="wish-empty">No saved items yet</p>
+        </div>
     </div>
 </body>
 </html>

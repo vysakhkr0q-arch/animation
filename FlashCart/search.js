@@ -83,10 +83,4 @@
             filterProducts();
         });
     }
-
-    window.addEventListener("load", () => {
-        window.setTimeout(() => {
-            document.getElementById("loader")?.classList.add("hide");
-        }, 4000);
-    });
 })();

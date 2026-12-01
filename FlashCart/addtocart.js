@@ -1,5 +1,7 @@
 (() => {
-    // Get the cart controls and drawer elements from the page.
+    const CART_STORAGE_KEY = "flashCartItems";
+    const WISHLIST_STORAGE_KEY = "flashcart-wishlist";
+
     const cartTrigger = document.getElementById("cartTrigger");
     const cartDrawer = document.getElementById("cartDrawer");
     const cartOverlay = document.getElementById("cartOverlay");
@@ -11,34 +13,70 @@
     const clearCartButton = document.getElementById("clearCartBtn");
     const checkoutButton = document.getElementById("checkoutBtn");
     const cartToast = document.getElementById("cartToast");
+    const wishlistPanel = document.getElementById("wish-panel");
+    const wishlistHeaderButton = document.getElementById("wishHeaderToggle");
+    const wishlistCloseButton = document.getElementById("wishPanelClose");
+    const wishlistItems = document.getElementById("wish-items");
+    const wishlistEmpty = document.getElementById("wish-empty");
+    const wishlistCount = document.getElementById("wish-count");
+
     let toastTimeout;
-
-    // Start the cart from browser storage so items remain after a refresh.
+    let overlayTimeout;
     let cart = loadCart();
+    let wishlist = loadWishlist();
 
-    function loadCart() {
+    function readStorage(key, fallback) {
         try {
-            // Stored cart data is text, so convert it back into an array.
-            return JSON.parse(localStorage.getItem("flashCartItems")) || [];
+            return JSON.parse(localStorage.getItem(key)) ?? fallback;
         } catch {
-            // Use an empty cart if saved data is missing or invalid.
-            return [];
+            return fallback;
         }
     }
 
+    function writeStorage(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+            // The page still works when storage is unavailable.
+        }
+    }
+
+    function loadCart() {
+        const savedCart = readStorage(CART_STORAGE_KEY, []);
+        if (!Array.isArray(savedCart)) return [];
+
+        return savedCart.filter((item) =>
+            item &&
+            typeof item.name === "string" &&
+            typeof item.image === "string" &&
+            Number.isFinite(Number(item.price)) &&
+            Number.isInteger(Number(item.quantity))
+        ).map((item) => ({
+            name: item.name,
+            price: Number(item.price),
+            image: item.image,
+            quantity: Math.max(1, Number(item.quantity))
+        }));
+    }
+
     function saveCart() {
-        // Convert the cart array to text before storing it in localStorage.
-        localStorage.setItem("flashCartItems", JSON.stringify(cart));
+        writeStorage(CART_STORAGE_KEY, cart);
+    }
+
+    function loadWishlist() {
+        const savedWishlist = readStorage(WISHLIST_STORAGE_KEY, []);
+        return Array.isArray(savedWishlist)
+            ? [...new Set(savedWishlist.filter((name) => typeof name === "string"))]
+            : [];
     }
 
     function formatPrice(price) {
-        // Add the rupee symbol and Indian number separators.
         return `₹${price.toLocaleString("en-IN")}`;
     }
 
     function showCartToast(message) {
         if (!cartToast) return;
-        // Show a short notification after an add, remove, or checkout action.
+
         cartToast.textContent = message;
         cartToast.classList.add("visible");
         window.clearTimeout(toastTimeout);
@@ -49,7 +87,8 @@
 
     function openCart() {
         if (!cartDrawer || !cartOverlay) return;
-        // Reveal the dark background and slide the cart drawer into view.
+
+        window.clearTimeout(overlayTimeout);
         cartOverlay.hidden = false;
         cartDrawer.classList.add("open");
         cartDrawer.setAttribute("aria-hidden", "false");
@@ -60,23 +99,68 @@
 
     function closeCart() {
         if (!cartDrawer || !cartOverlay) return;
-        // Hide the drawer and remove page scrolling lock.
+
         cartDrawer.classList.remove("open");
         cartDrawer.setAttribute("aria-hidden", "true");
         cartTrigger?.setAttribute("aria-expanded", "false");
         document.body.style.overflow = "";
-        window.setTimeout(() => {
+        overlayTimeout = window.setTimeout(() => {
             cartOverlay.hidden = true;
         }, 280);
         cartTrigger?.focus();
     }
 
+    function createEmptyCart() {
+        const empty = document.createElement("div");
+        empty.className = "cart-empty";
+
+        const icon = document.createElement("i");
+        icon.className = "fa-solid fa-basket-shopping";
+        icon.setAttribute("aria-hidden", "true");
+
+        const strong = document.createElement("strong");
+        strong.textContent = "Your cart is empty";
+
+        const message = document.createElement("span");
+        message.textContent = "Add a product to get started.";
+
+        empty.append(icon, strong, document.createElement("br"), message);
+        return empty;
+    }
+
+    function createQuantityControl(item) {
+        const quantity = document.createElement("div");
+        quantity.className = "cart-quantity";
+
+        const decrease = document.createElement("button");
+        decrease.type = "button";
+        decrease.className = "quantity-btn";
+        decrease.dataset.action = "decrease";
+        decrease.dataset.name = item.name;
+        decrease.setAttribute("aria-label", `Decrease ${item.name} quantity`);
+        decrease.textContent = "-";
+
+        const quantityText = document.createElement("span");
+        quantityText.textContent = String(item.quantity);
+
+        const increase = document.createElement("button");
+        increase.type = "button";
+        increase.className = "quantity-btn";
+        increase.dataset.action = "increase";
+        increase.dataset.name = item.name;
+        increase.setAttribute("aria-label", `Increase ${item.name} quantity`);
+        increase.textContent = "+";
+
+        quantity.append(decrease, quantityText, increase);
+        return quantity;
+    }
+
     function renderCart() {
         if (!cartItems || !cartCount || !cartTotal || !cartFooter) return;
 
-        // Count every unit and calculate the total price of all units.
         const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
         const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
         cartCount.textContent = String(itemCount);
         cartCount.setAttribute("aria-label", `${itemCount} cart items`);
         cartTotal.textContent = formatPrice(total);
@@ -84,15 +168,10 @@
         cartItems.replaceChildren();
 
         if (cart.length === 0) {
-            // Create an empty-state message when no products are in the cart.
-            const empty = document.createElement("div");
-            empty.className = "cart-empty";
-            empty.innerHTML = '<div><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i><strong>Your cart is empty</strong><br><span>Add a product to get started.</span></div>';
-            cartItems.appendChild(empty);
+            cartItems.appendChild(createEmptyCart());
             return;
         }
 
-        // Create one cart row for each product stored in the cart.
         cart.forEach((item) => {
             const row = document.createElement("article");
             row.className = "cart-item";
@@ -104,51 +183,101 @@
             const details = document.createElement("div");
             const name = document.createElement("h3");
             name.textContent = item.name;
+
             const price = document.createElement("div");
             price.className = "cart-item-price";
             price.textContent = formatPrice(item.price);
+            details.append(name, price, createQuantityControl(item));
 
-            const quantity = document.createElement("div");
-            quantity.className = "cart-quantity";
-
-            // Decrease quantity; an item is removed when quantity reaches zero.
-            const decrease = document.createElement("button");
-            decrease.type = "button";
-            decrease.className = "quantity-btn";
-            decrease.dataset.action = "decrease";
-            decrease.dataset.name = item.name;
-            decrease.setAttribute("aria-label", `Decrease ${item.name} quantity`);
-            decrease.textContent = "-";
-            const quantityText = document.createElement("span");
-            quantityText.textContent = String(item.quantity);
-
-            // Increase quantity for this product.
-            const increase = document.createElement("button");
-            increase.type = "button";
-            increase.className = "quantity-btn";
-            increase.dataset.action = "increase";
-            increase.dataset.name = item.name;
-            increase.setAttribute("aria-label", `Increase ${item.name} quantity`);
-            increase.textContent = "+";
-            quantity.append(decrease, quantityText, increase);
-
-            details.append(name, price, quantity);
-
-            // Create a separate remove button for deleting the entire product.
             const remove = document.createElement("button");
             remove.type = "button";
             remove.className = "cart-remove";
             remove.dataset.action = "remove";
             remove.dataset.name = item.name;
             remove.setAttribute("aria-label", `Remove ${item.name}`);
-            remove.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
+
+            const removeIcon = document.createElement("i");
+            removeIcon.className = "fa-solid fa-trash";
+            removeIcon.setAttribute("aria-hidden", "true");
+            remove.appendChild(removeIcon);
 
             row.append(image, details, remove);
             cartItems.appendChild(row);
         });
     }
 
-    // Listen to every "Add to cart" button on the product cards.
+    function toggleWishlist(name) {
+        wishlist = wishlist.includes(name)
+            ? wishlist.filter((itemName) => itemName !== name)
+            : [...wishlist, name];
+        writeStorage(WISHLIST_STORAGE_KEY, wishlist);
+        renderWishlist();
+    }
+
+    function renderWishlist() {
+        document.querySelectorAll(".wishlist-btn").forEach((button) => {
+            const active = wishlist.includes(button.dataset.name);
+            button.textContent = active ? "♥" : "♡";
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+            button.setAttribute(
+                "aria-label",
+                `${active ? "Remove" : "Add"} ${button.dataset.name} ${active ? "from" : "to"} wishlist`
+            );
+        });
+
+        if (wishlistCount) wishlistCount.textContent = String(wishlist.length);
+        if (wishlistEmpty) wishlistEmpty.hidden = wishlist.length > 0;
+        if (!wishlistItems) return;
+
+        wishlistItems.replaceChildren();
+        wishlist.forEach((name) => {
+            const item = document.createElement("li");
+            const itemName = document.createElement("span");
+            itemName.textContent = name;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.dataset.name = name;
+            remove.textContent = "Remove";
+            item.append(itemName, remove);
+            wishlistItems.appendChild(item);
+        });
+    }
+
+    function toggleWishlistPanel() {
+        wishlistPanel?.classList.toggle("open");
+    }
+
+    document.querySelectorAll(".product-card").forEach((card) => {
+        const name = card.querySelector("h3")?.textContent.trim();
+        if (!name) return;
+
+        let wishlistButton = card.querySelector(".wishlist-btn");
+        if (!wishlistButton) {
+            wishlistButton = document.createElement("button");
+            wishlistButton.type = "button";
+            wishlistButton.className = "wishlist-btn";
+            card.prepend(wishlistButton);
+        }
+        wishlistButton.dataset.name = name;
+    });
+
+    document.querySelectorAll(".wishlist-btn").forEach((button) => {
+        button.addEventListener("click", () => toggleWishlist(button.dataset.name));
+    });
+
+    if (wishlistItems) {
+        wishlistItems.addEventListener("click", (event) => {
+            if (!(event.target instanceof Element)) return;
+            const button = event.target.closest("button[data-name]");
+            if (button) toggleWishlist(button.dataset.name);
+        });
+    }
+
+    wishlistHeaderButton?.addEventListener("click", toggleWishlistPanel);
+    wishlistCloseButton?.addEventListener("click", toggleWishlistPanel);
+
     document.querySelectorAll(".add-to-cart").forEach((button) => {
         button.addEventListener("click", () => {
             const card = button.closest(".product-card");
@@ -160,10 +289,8 @@
             const existingItem = cart.find((item) => item.name === name);
 
             if (existingItem) {
-                // Existing products increase by one instead of creating duplicates.
                 existingItem.quantity += 1;
             } else {
-                // Store one unit of a newly added product.
                 cart.push({ name, price, image, quantity: 1 });
             }
 
@@ -182,15 +309,17 @@
     cartClose?.addEventListener("click", closeCart);
     cartOverlay?.addEventListener("click", closeCart);
 
-    // Allow users to close the drawer with the Escape key.
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && cartDrawer?.classList.contains("open")) {
             closeCart();
         }
+        if (event.key === "Escape" && wishlistPanel?.classList.contains("open")) {
+            toggleWishlistPanel();
+        }
     });
 
     cartItems?.addEventListener("click", (event) => {
-        // Find which quantity or remove button was clicked.
+        if (!(event.target instanceof Element)) return;
         const button = event.target.closest("button[data-action]");
         if (!button) return;
 
@@ -209,13 +338,11 @@
             cart = cart.filter((cartItem) => cartItem.name !== itemName);
         }
 
-        // Save and redraw the cart after every quantity change.
         saveCart();
         renderCart();
     });
 
     clearCartButton?.addEventListener("click", () => {
-        // Reset the cart array and remove all saved products.
         cart = [];
         saveCart();
         renderCart();
@@ -226,6 +353,6 @@
         showCartToast("Checkout is ready for the next step");
     });
 
-    // Render the saved cart immediately when the page loads.
     renderCart();
+    renderWishlist();
 })();

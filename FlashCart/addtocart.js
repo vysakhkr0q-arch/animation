@@ -356,3 +356,74 @@
     renderCart();
     renderWishlist();
 })();
+// Product pagination
+const itemsPerPage = 8;
+const productsContainer = document.querySelector('.products');
+const pagination = document.getElementById('pagination');
+let currentPage = 1;
+
+if (!productsContainer || !pagination) {
+    console.error('Pagination: product list or pagination container is missing.');
+} else {
+    function getMatchingCards() {
+        return Array.from(productsContainer.querySelectorAll('.product-card'))
+            .filter((card) => !card.hidden);
+    }
+
+    function makeButton(label, page, disabled) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.disabled = disabled;
+        button.setAttribute(
+            'aria-label',
+            label === 'Prev' ? 'Previous page' : label === 'Next' ? 'Next page' : `Page ${label}`
+        );
+
+        if (!disabled) {
+            button.addEventListener('click', () => showPage(page));
+        }
+
+        return button;
+    }
+
+    function renderButtons(totalPages) {
+        pagination.textContent = '';
+        pagination.hidden = totalPages <= 1;
+        if (totalPages <= 1) return;
+
+        pagination.appendChild(makeButton('Prev', currentPage - 1, currentPage === 1));
+
+        for (let page = 1; page <= totalPages; page++) {
+            const button = makeButton(page, page, false);
+            if (page === currentPage) {
+                button.classList.add('active');
+                button.setAttribute('aria-current', 'page');
+            }
+            pagination.appendChild(button);
+        }
+
+        pagination.appendChild(makeButton('Next', currentPage + 1, currentPage === totalPages));
+    }
+
+    function showPage(page, shouldScroll = true) {
+        const matchingCards = getMatchingCards();
+        const totalPages = Math.ceil(matchingCards.length / itemsPerPage);
+        currentPage = Math.min(Math.max(page, 1), Math.max(totalPages, 1));
+
+        const firstCardIndex = (currentPage - 1) * itemsPerPage;
+        const pageCards = new Set(matchingCards.slice(firstCardIndex, firstCardIndex + itemsPerPage));
+        productsContainer.querySelectorAll('.product-card').forEach((card) => {
+            card.style.display = pageCards.has(card) ? '' : 'none';
+        });
+
+        renderButtons(totalPages);
+
+        if (shouldScroll) {
+            productsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    document.addEventListener('productsfiltered', () => showPage(1, false));
+    showPage(1, false);
+}

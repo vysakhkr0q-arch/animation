@@ -32,6 +32,8 @@
         if (noResults) {
             noResults.hidden = hasMatches;
         }
+
+        document.dispatchEvent(new Event("productsfiltered"));
     }
 
     if (searchInput) {

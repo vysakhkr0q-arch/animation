@@ -3,11 +3,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const bar = document.getElementById('progress-bar');
   const text = document.getElementById('percent');
 
-  if(!loader || !bar || !text) {
-    console.error('Loader: check that the ids loader, progress-bar, and progress-text exist .');
+  if (!loader || !bar || !text) {
+    console.error('Loader: check that the ids loader, progress-bar, and percent exist.');
     return;
   }
+  const minimumLoadingTime = 7000;
+  const loadingStartedAt = Date.now();
   let finished = false;
+  let hideScheduled = false;
 
   // Update the bar and the percentage text
   function setProgress(percent) {
@@ -17,10 +20,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Hide the loader and finish
   function hideLoader() {
-    if (finished) return;
-    finished = true;
-    setProgress(100);
-    setTimeout(() => loader.classList.add('hidden'), 300);
+    if (finished || hideScheduled) return;
+    hideScheduled = true;
+
+    const remainingTime = Math.max(0, minimumLoadingTime - (Date.now() - loadingStartedAt));
+    setTimeout(() => {
+      finished = true;
+      setProgress(100);
+      setTimeout(() => loader.classList.add('hidden'), 300);
+    }, remainingTime);
   }
 
   // Track real progress: each image counts once it has loaded or failed

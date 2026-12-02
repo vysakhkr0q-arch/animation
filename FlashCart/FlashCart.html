@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="search.js" defer></script>
     <script src="addtocart.js" defer></script>
+    <script src="banner.js" defer></script>
     <script src="loading.js" defer></script>
 </head>
 <body>
@@ -27,6 +28,7 @@
         </div>
     </div>
 
+<!-- Header Section -->
     <header class="topbar">
         <div class="brand">
             <img src="logo.png" alt="FlashCart Logo">
@@ -58,6 +60,35 @@
             </div>
         </form>
 
+        <!--Banner Section-->
+    <section class="banner">
+  <div class="banner-track" id="banner-track">
+    <div class="slide slide-navy">
+      <p class="slide-tag">FLASH SALE</p>
+      <h2>Up to 40% off electronics</h2>
+      <p>Limited time only</p>
+    </div>
+    <div class="slide slide-orange">
+      <p class="slide-tag">FREE DELIVERY</p>
+      <h2>On orders above ₹599</h2>
+      <p>Shop now and save on shipping</p>
+    </div>
+    <div class="slide slide-blue">
+      <p class="slide-tag">NEW ARRIVALS</p>
+      <h2>Fresh picks every week</h2>
+      <p>Be the first to shop them</p>
+    </div>
+  </div>
+
+  <button class="banner-btn prev" id="prev">‹</button>
+  <button class="banner-btn next" id="next">›</button>
+
+  <div class="dots" id="dots"></div>
+</section>
+
+
+</section>
+<!--Features of the store-->
         <section class="features" aria-label="Store highlights">
             <div class="feature">
                 <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
@@ -108,6 +139,7 @@
 
 
             <section class="products" aria-label="Products">
+        
                 <article class="product-card" data-category="electronics" data-rating="4.8" data-newest="14">
                     <img src="laptop.png" alt="Laptop">
                     <h3>Laptop</h3>
@@ -210,8 +242,20 @@
                 <p id="noResults" hidden>No Products Found</p>
             </section>
         </section>
+        <!--recommened section-->
+        <section class="products" aria-label=" Products">
+            <h2> Recommended For You</h2>
+            <div class="recommended-grid">
+            <div class="recommended-card">
+                <img src="laptop.png" alt="Laptop"
+                <h3> laptop</h3>
+                <p>₹80000</p>
+                <button class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </div>
+            </div>
+        </section>
+        <nav class="pagination" id="pagination" aria-label="Product pages" hidden></nav>
     </main>
-
     <!-- The overlay darkens the page while the cart drawer is open -->
     <div class="cart-overlay" id="cartOverlay" hidden></div>
     <!-- The drawer contains cart items, total price, and cart actions -->

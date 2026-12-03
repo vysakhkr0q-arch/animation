@@ -4,6 +4,10 @@
     --orange-hover: #e68a00;
 }
 
+
+:-webkit-scrollbar{
+    display: none;
+}
 * {
     box-sizing: border-box;
 }

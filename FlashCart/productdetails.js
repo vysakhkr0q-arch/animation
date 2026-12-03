@@ -61,6 +61,75 @@ function formatRating(rating) {
     return `${"★".repeat(rounded)}${"☆".repeat(5 - rounded)} (${rating})`;
 }
 
+function productKey(name) {
+    return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function loadJsonObject(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch {
+        return {};
+    }
+}
+
+function getProductReviewData(product) {
+    const key = productKey(product.name);
+    const ratings = loadJsonObject("flashcart_ratings");
+    const savedRating = ratings[key];
+    const reviews = loadJsonObject("flashcart_reviews")[key];
+
+    let average = product.rating;
+    let ratingCount = 0;
+    if (
+        savedRating &&
+        Number.isFinite(Number(savedRating.total)) &&
+        Number.isInteger(Number(savedRating.count)) &&
+        Number(savedRating.count) > 0
+    ) {
+        ratingCount = Number(savedRating.count);
+        average = Number(savedRating.total) / ratingCount;
+    }
+
+    return {
+        key,
+        average,
+        ratingCount,
+        reviews: Array.isArray(reviews) ? reviews : []
+    };
+}
+
+function saveProductRating(key, stars) {
+    const ratings = loadJsonObject("flashcart_ratings");
+    const current = ratings[key];
+    const count = current && Number.isInteger(Number(current.count))
+        ? Number(current.count)
+        : 0;
+    const total = current && Number.isFinite(Number(current.total))
+        ? Number(current.total)
+        : 0;
+
+    ratings[key] = { total: total + stars, count: count + 1 };
+    localStorage.setItem("flashcart_ratings", JSON.stringify(ratings));
+}
+
+function saveProductReview(key, review) {
+    const allReviews = loadJsonObject("flashcart_reviews");
+    allReviews[key] = Array.isArray(allReviews[key]) ? allReviews[key] : [];
+    allReviews[key].unshift(review);
+    localStorage.setItem("flashcart_reviews", JSON.stringify(allReviews));
+}
+
 let toastTimeout;
 
 function loadCart() {

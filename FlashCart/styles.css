@@ -453,6 +453,17 @@ button {
     font-size: 0.85rem;
 }
 
+.stock-label {
+    width: fit-content;
+    margin: 0 auto 0.5rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #e8f7ed;
+    color: #18743b;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
 .rating-box {
     margin: 0.35rem 0 0.6rem;
 }
@@ -1209,7 +1220,7 @@ transform:translateY(-1px);
 }
 
  
-    .reviews-section {
+.reviews-section {
       display: grid;
       grid-template-columns: minmax(260px, 38%) 1fr;
       gap: 28px;
@@ -1246,7 +1257,9 @@ transform:translateY(-1px);
     .review-form.open { display: block; }
     .review-form input,
     .review-form textarea { width: 100%; margin-bottom: 10px; border: 1px solid #536179; border-radius: 8px; background: #0f1929; color: #fff; padding: 11px 12px; font: inherit; }
+    .review-form label { display: block; margin-bottom: 6px; color: #dce3ed; }
     .review-form textarea { min-height: 90px; resize: vertical; }
+    .review-form-error { min-height: 1.2em; color: #ffb4ab !important; }
     .review-star-picker { display: flex; gap: 4px; margin: 8px 0 12px; }
     .review-star-picker button { border: 0; background: transparent; color: #66748a; font-size: 25px; line-height: 1; cursor: pointer; }
     .review-star-picker button.selected { color: #ff9900; }
@@ -1260,10 +1273,11 @@ transform:translateY(-1px);
     .review-title { font-weight: bold; }
     .review-meta { margin: 5px 0; color: #9fb0c7; font-size: 13px; }
     .review-text { margin: 8px 0; color: #edf2f8; line-height: 1.55; }
+    .review-text { white-space: pre-line; }
     .review-actions { display: flex; align-items: center; gap: 8px; color: #b8c3d3; font-size: 13px; }
     .review-actions button { min-height: 34px; border: 1px solid #536179; border-radius: 999px; background: transparent; color: #dce3ed; padding: 6px 16px; cursor: pointer; }
     .review-actions button:hover { border-color: #ff9900; }
     .no-reviews { padding: 28px 20px; border: 1px solid #39445a; border-radius: 8px; color: #b9c2d0; text-align: center; }
-    .see-more-reviews { margin-top: 12px; }
-    @media (max-width: 700px) { .reviews-section { grid-template-columns: 1fr; padding: 20px; } }
-  
+.see-more-reviews { margin-top: 12px; }
+ @media (max-width: 700px) { .reviews-section { grid-template-columns: 1fr; padding: 20px; } }
+      

@@ -3,10 +3,12 @@
     const searchInput = document.getElementById("productSearch");
     const searchForm = document.querySelector(".search-bar");
     const categoryButtons = document.querySelectorAll(".category-btn");
-    const productCards = document.querySelectorAll(".product-card");
     const noResults = document.getElementById("noResults");
     const sortSelect = document.getElementById("sort");
-    const productsContainer = document.querySelector(".products");
+    const productsContainer = document.querySelector(".catalog .products");
+    const productCards = productsContainer
+        ? Array.from(productsContainer.querySelectorAll(".product-card"))
+        : [];
     const originalProductOrder = Array.from(productCards);
     let activeCategory = "all";
 

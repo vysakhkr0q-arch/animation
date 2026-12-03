@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="search.js" defer></script>
     <script src="addtocart.js" defer></script>
+    <script src="rating.js" defer></script>
     <script src="banner.js" defer></script>
     <script src="loading.js" defer></script>
 </head>
@@ -37,11 +38,15 @@
                 <p>Everything you need, in one cart</p>
             </div>
         </div>
-        <button type="button" class="wish-header-btn" id="wishHeaderToggle">Wishlist(<span id="wish-count">0</span>)</button>
     </header>
 
     <nav class="login-header" aria-label="Account">
         <a href="login page.html" class="signin-btn">Sign In</a>
+        <button type="button" class="wish-header-btn" id="wishHeaderToggle" aria-controls="wish-panel" aria-expanded="false">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            <span>Wishlist</span>
+            <span class="wish-count" id="wish-count" aria-label="Wishlist item count">0</span>
+        </button>
         <!-- Cart button: opens the slide-out drawer and shows the item count -->
         <button type="button" class="cart-trigger" id="cartTrigger" aria-label="Open shopping cart" aria-controls="cartDrawer" aria-expanded="false">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
@@ -84,9 +89,6 @@
   <button class="banner-btn next" id="next">›</button>
 
   <div class="dots" id="dots"></div>
-</section>
-
-
 </section>
 <!--Features of the store-->
         <section class="features" aria-label="Store highlights">
@@ -141,22 +143,28 @@
             <section class="products" aria-label="Products">
         
                 <article class="product-card" data-category="electronics" data-rating="4.8" data-newest="14">
-                    <img src="laptop.png" alt="Laptop">
-                    <h3>Laptop</h3>
+                    <a href="productdetails.html?id=1">
+                        <img src="laptop.png" alt="Laptop">
+                        <h3>Laptop</h3>
+                    </a>
                     <p class="price">₹80000</p>
                     <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
                 </article>
 
                 <article class="product-card" data-category="home" data-rating="4.6" data-newest="11">
+                    <a href="productdetails.html?id=2">
                     <img src="fridge.png" alt="Refrigerator">
                     <h3>Refrigerator</h3>
+                    </a>
                     <p class="price">₹60000</p>
                     <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
                 </article>
 
                 <article class="product-card" data-category="clothing" data-rating="4.7" data-newest="9">
+                    <a href="productdetails.html?id=4">
                     <img src="Sneakers.jpg" alt="Sneakers">
                     <h3>Sneakers</h3>
+                    </a>
                     <p class="price">₹1000</p>
                     <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
                 </article>
@@ -176,8 +184,10 @@
                 </article>
 
                 <article class="product-card" data-category="grocery" data-rating="4.2" data-newest="3">
+                    <a href="productdetails.html?id=3">
                     <img src="chips.jpg" alt="Chips">
                     <h3>Chips</h3>
+                    </a>
                     <p class="price">₹60</p>
                     <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
                 </article>
@@ -218,7 +228,7 @@
                 </article>
 
                 <article class="product-card" data-category="electronics" data-rating="4.5" data-newest="10">
-                    <img src="wireless controller.jpg" alt="Wireless Controller">
+                    <img src="wireless controller.jpg" alt="Wireless controller">
                     <h3>Wireless Controller</h3>
                     <p class="price">₹6000</p>
                     <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
@@ -242,16 +252,23 @@
                 <p id="noResults" hidden>No Products Found</p>
             </section>
         </section>
-        <!--recommened section-->
-        <section class="products" aria-label=" Products">
-            <h2> Recommended For You</h2>
+        <!-- Recommended section -->
+        <section class="recommendations" aria-labelledby="recommended-heading">
+            <h2 id="recommended-heading">Recommended For You</h2>
             <div class="recommended-grid">
-            <div class="recommended-card">
-                <img src="laptop.png" alt="Laptop"
-                <h3> laptop</h3>
-                <p>₹80000</p>
-                <button class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
-                </div>
+                <article class="product-card recommended-card" data-rating="4.8">
+                    <img src="laptop.png" alt="Laptop">
+                    <h3>Laptop</h3>
+                    <p class="price">₹80,000</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card recommended-card" data-rating="4.7">
+                    <img src="Tablet.jpg" alt="Tablet">
+                    <h3>Tablet</h3>
+                    <p class="price">₹90,000</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
             </div>
         </section>
         <nav class="pagination" id="pagination" aria-label="Product pages" hidden></nav>

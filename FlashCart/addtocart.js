@@ -217,7 +217,7 @@
     function renderWishlist() {
         document.querySelectorAll(".wishlist-btn").forEach((button) => {
             const active = wishlist.includes(button.dataset.name);
-            button.textContent = active ? "♥" : "♡";
+            button.innerHTML = `<i class="${active ? "fa-solid" : "fa-regular"} fa-heart" aria-hidden="true"></i>`;
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
             button.setAttribute(
@@ -246,7 +246,8 @@
     }
 
     function toggleWishlistPanel() {
-        wishlistPanel?.classList.toggle("open");
+        const isOpen = wishlistPanel?.classList.toggle("open");
+        wishlistHeaderButton?.setAttribute("aria-expanded", String(Boolean(isOpen)));
     }
 
     document.querySelectorAll(".product-card").forEach((card) => {
@@ -358,7 +359,7 @@
 })();
 // Product pagination
 const itemsPerPage = 8;
-const productsContainer = document.querySelector('.products');
+const productsContainer = document.querySelector('.catalog .products');
 const pagination = document.getElementById('pagination');
 let currentPage = 1;
 

@@ -65,7 +65,7 @@
 }
 
 .oval-search-bar button:hover {
-    background: aquamarine;
+    background: darkblue;
 }
 
 @media (max-width: 600px) {

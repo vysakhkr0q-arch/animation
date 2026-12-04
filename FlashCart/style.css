@@ -125,7 +125,7 @@ button {
 }
 
 .sign-in-button:hover {
-    background:aquamarine;
+    background:darkblue;
     transition: background-color 0.2s ease;
 }
 
@@ -146,7 +146,7 @@ hr {
 }
 
 .create-account:hover {
-    background:aquamarine;
+    background:darkblue;
     transition: background-color 0.2s ease;
 }
 

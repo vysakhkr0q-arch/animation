@@ -201,6 +201,27 @@
             font-weight: 700;
         }
 
+        .checkout-btn {
+            display: block;
+            margin-top: 16px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--primary);
+            font-weight: 800;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .checkout-btn[hidden] { display: none; }
+
+        .checkout-btn:hover { background: var(--accent-hover); }
+
+        .checkout-btn:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
         .empty { padding: 20px 0; color: var(--text); }
         .cart-error { color: #b3261e; }
 
@@ -241,6 +262,7 @@
                 <span>Total</span>
                 <span id="order-total">₹0</span>
             </div>
+            <a class="checkout-btn" id="checkout-button" href="checkout.html" hidden>Proceed to Checkout</a>
         </section>
     </main>
     <script>
@@ -248,6 +270,7 @@
         const emptyMessage = document.getElementById("empty-message");
         const totalRow = document.getElementById("total-row");
         const totalElement = document.getElementById("order-total");
+        const checkoutButton = document.getElementById("checkout-button");
         const cartError = document.getElementById("cart-error");
 
         function formatPrice(price) {
@@ -295,6 +318,7 @@
             itemsContainer.replaceChildren();
             emptyMessage.hidden = cart.length > 0;
             totalRow.hidden = cart.length === 0;
+            checkoutButton.hidden = cart.length === 0;
 
             if (cart.length === 0) return;
 

@@ -311,6 +311,10 @@
     processing.style.display = 'block';
 
     const res = await simulateGateway(cardNumber.value.replace(/\s/g, ''));
+    if (res.status === 'success') {
+      window.location.href = 'ordertracking.html';
+      return;
+    }
     showResult(res);
   });
 

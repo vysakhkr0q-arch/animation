@@ -126,6 +126,25 @@ hr {
     transition: background-color 0.2s ease;
 }
 
+.admin-login-button {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    border: 1px solid var(--navy);
+    border-radius: 5px;
+    background: var(--navy);
+    color: #ffffff;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.admin-login-button:hover {
+    background: #263d60;
+}
+
 #message:empty {
     display: none;
 }
@@ -224,3 +243,46 @@ footer a:hover {
     }
 }
 
+/* Admin toggle: uses the FlashCart variables from style.css (--navy, --orange) */
+.role-toggle {
+    display: flex;
+    margin-bottom: 20px;
+    border: 1px solid var(--navy);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* style.css gives every <button> width:100%, so reset it here */
+.role-btn {
+    width: auto;
+    flex: 1;
+    padding: 10px;
+    border-radius: 0;
+    background: #ffffff;
+    color: var(--navy);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.role-btn.is-active {
+    background: var(--navy);
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.role-btn:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: -3px;
+}
+
+.role-btn i {
+    margin-right: 6px;
+}
+
+#message {
+    margin: 14px 0 0;
+    font-size: 14px;
+    text-align: center;
+}
+
+#message.is-error { color: #c0392b; }
+#message.is-success { color: #1e7e34; }

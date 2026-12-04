@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Loader: check that the ids loader, progress-bar, and percent exist.');
     return;
   }
-  const minimumLoadingTime = 7000;
+  const minimumLoadingTime = 4000;
   const loadingStartedAt = Date.now();
   let finished = false;
   let hideScheduled = false;
@@ -60,5 +60,5 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('load', hideLoader);
 
   // Safety timeout: hide after 10 seconds even if something never finishes
-  setTimeout(hideLoader, 10000);
+  setTimeout(hideLoader, 4000);
 });

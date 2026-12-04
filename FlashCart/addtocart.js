@@ -351,7 +351,12 @@
     });
 
     checkoutButton?.addEventListener("click", () => {
-        showCartToast("Checkout is ready for the next step");
+        if (cart.length === 0) {
+            showCartToast("Add a product to your cart before checking out");
+            return;
+        }
+
+        window.location.href = "product.html";
     });
 
     renderCart();

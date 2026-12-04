@@ -102,6 +102,13 @@ body {
     outline: 2px solid var(--orange);
 }
 
+.error {
+    min-height: 18px;
+    margin: -10px 0 10px;
+    color: #b3261e;
+    font-size: 13px;
+}
+
 button {
     width: 100%;
     padding: 11px;

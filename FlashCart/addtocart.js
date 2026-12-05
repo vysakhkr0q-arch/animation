@@ -12,6 +12,11 @@
     const cartTotal = document.getElementById("cartTotal");
     const clearCartButton = document.getElementById("clearCartBtn");
     const checkoutButton = document.getElementById("checkoutBtn");
+    const orderPopup = document.getElementById("order-popup");
+    const orderPopupConfirmButton = document.getElementById("order-popup-confirm");
+    const orderPopupBackButton = document.getElementById("order-popup-back");
+    const profileMenuButton = document.getElementById("profile-menu-button");
+    const profileDropdown = document.getElementById("profile-dropdown");
     const cartToast = document.getElementById("cartToast");
     const wishlistPanel = document.getElementById("wish-panel");
     const wishlistHeaderButton = document.getElementById("wishHeaderToggle");
@@ -108,6 +113,29 @@
             cartOverlay.hidden = true;
         }, 280);
         cartTrigger?.focus();
+    }
+
+    function openOrderPopup() {
+        if (!orderPopup || !cartDrawer || !cartOverlay) {
+            return;
+        }
+
+        window.clearTimeout(overlayTimeout);
+        cartDrawer?.classList.remove("open");
+        cartDrawer?.setAttribute("aria-hidden", "true");
+        cartOverlay.hidden = true;
+        cartTrigger?.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "hidden";
+        orderPopup.hidden = false;
+        orderPopupConfirmButton?.focus();
+    }
+
+    function closeOrderPopup() {
+        if (!orderPopup) return;
+
+        orderPopup.hidden = true;
+        document.body.style.overflow = "";
+        openCart();
     }
 
     function createEmptyCart() {
@@ -279,6 +307,22 @@
     wishlistHeaderButton?.addEventListener("click", toggleWishlistPanel);
     wishlistCloseButton?.addEventListener("click", toggleWishlistPanel);
 
+    profileMenuButton?.addEventListener("click", () => {
+        if (!profileDropdown) return;
+
+        const isOpen = !profileDropdown.hidden;
+        profileDropdown.hidden = isOpen;
+        profileMenuButton.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element) || !profileDropdown || !profileMenuButton) return;
+        if (profileMenuButton.contains(event.target) || profileDropdown.contains(event.target)) return;
+
+        profileDropdown.hidden = true;
+        profileMenuButton.setAttribute("aria-expanded", "false");
+    });
+
     document.querySelectorAll(".add-to-cart").forEach((button) => {
         button.addEventListener("click", () => {
             const card = button.closest(".product-card");
@@ -303,6 +347,7 @@
             window.setTimeout(() => {
                 button.innerHTML = '<i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart';
             }, 1200);
+            openOrderPopup();
         });
     });
 
@@ -316,6 +361,11 @@
         }
         if (event.key === "Escape" && wishlistPanel?.classList.contains("open")) {
             toggleWishlistPanel();
+        }
+        if (event.key === "Escape" && profileDropdown && !profileDropdown.hidden) {
+            profileDropdown.hidden = true;
+            profileMenuButton?.setAttribute("aria-expanded", "false");
+            profileMenuButton?.focus();
         }
     });
 
@@ -357,6 +407,20 @@
         }
 
         window.location.href = "product.html";
+    });
+
+    orderPopupConfirmButton?.addEventListener("click", () => {
+        window.location.href = "product.html";
+    });
+    orderPopupBackButton?.addEventListener("click", closeOrderPopup);
+    orderPopup?.addEventListener("click", (event) => {
+        if (event.target === orderPopup) closeOrderPopup();
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && orderPopup && !orderPopup.hidden) {
+            closeOrderPopup();
+        }
     });
 
     renderCart();

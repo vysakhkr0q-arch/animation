@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search&display=block">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="search.js" defer></script>
-    <script src="addtocart.js" defer></script>
+    <script src="addtocart.js?v=profile-dropdown" defer></script>
     <script src="rating.js" defer></script>
     <script src="banner.js" defer></script>
     <script src="loading.js" defer></script>
@@ -40,7 +40,15 @@
  
 
     <nav class="login-header" aria-label="Account">
-        <a href="login page.html" class="signin-btn">Sign In</a>
+        <div class="account-nav">
+            <button type="button" class="profile-menu-button" id="profile-menu-button" aria-label="Open profile menu" aria-controls="profile-dropdown" aria-expanded="false">
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+            </button>
+            <ul id="profile-dropdown" class="profile-dropdown" aria-label="Profile menu" hidden>
+                <li><a href="login page.html">Sign in</a></li>
+                <li><a href="admin-login.html">Admin Login</a></li>
+            </ul>
+        </div>
         <button type="button" class="wish-header-btn" id="wishHeaderToggle" aria-controls="wish-panel" aria-expanded="false">
             <i class="fa-solid fa-heart" aria-hidden="true"></i>
             <span>Wishlist</span>
@@ -53,6 +61,7 @@
             <span class="cart-count" id="cartCount" aria-label="Cart item count">0</span>
         </button>
     </nav>
+
 
     <main class="container">
         <form class="search-bar" role="search">
@@ -183,7 +192,7 @@
                     <img src="mobile.png" alt="Mobile">
                     <h3>Mobile</h3>
                     <p class="price">₹80000</p>
-                    <p class="stock-label">Out of Stock</p>
+                    <p class="stock-label">Hurry, only a few left!</p>
                     <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
                 </article>
 
@@ -259,6 +268,7 @@
                     <p class="price">₹1000</p>
                     <p class="stock-label">In stock</p>
                     <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                    <button type="button" class="Buy-now"> Buy</button>
                     
                 </article>
 
@@ -338,6 +348,18 @@
         <div class="wish-panel-body">
             <ul id="wish-items"></ul>
             <p id="wish-empty">No saved items yet</p>
+            <a class="wishlist-page-link" href="wishlist.html">View full wishlist</a>
+        </div>
+    </div>
+
+    <div id="order-popup" class="order-popup" role="dialog" aria-modal="true" aria-labelledby="order-popup-title" aria-describedby="order-popup-message" hidden>
+        <div class="popup-box">
+            <h2 id="order-popup-title">Confirm your order</h2>
+            <p id="order-popup-message">Continue to review your selected items before checkout.</p>
+            <div class="order-popup-actions">
+                <button type="button" class="order-popup-back" id="order-popup-back">Back to cart</button>
+                <button type="button" class="order-popup-confirm" id="order-popup-confirm">Confirm</button>
+            </div>
         </div>
     </div>
 </body>

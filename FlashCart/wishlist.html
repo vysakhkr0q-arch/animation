@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172337">
+    <title>My Wishlist | FlashCart</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="wishlist.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="FlashCart.html" aria-label="FlashCart home">
+            <img src="logo.png" alt="FlashCart Logo">
+            <span class="brand-copy">
+                <h1><span class="brand-flash">Flash</span><span class="brand-cart">Cart</span></h1>
+                <span>Everything you need, in one cart</span>
+            </span>
+        </a>
+    </header>
+
+    <nav class="login-header" aria-label="Wishlist navigation">
+        <a class="signin-btn" href="FlashCart.html">Continue shopping</a>
+    </nav>
+
+    <main class="container wishlist-page">
+        <header class="wishlist-page-heading">
+            <h2>My Wishlist</h2>
+            <p id="wishlist-summary" aria-live="polite"></p>
+        </header>
+
+        <section class="products wishlist-products" id="wishlist-products" aria-label="Saved products"></section>
+
+        <section class="wishlist-empty" id="wishlist-empty" hidden>
+            <h3>Your wishlist is empty</h3>
+            <p>Save products you like and they’ll show up here.</p>
+            <a href="FlashCart.html">Browse products</a>
+        </section>
+
+        <p class="wishlist-status" id="wishlist-status" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer>
+        <p class="copyright">© 2026 FlashCart. All rights reserved.</p>
+    </footer>
+</body>
+</html>

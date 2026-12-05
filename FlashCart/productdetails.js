@@ -53,7 +53,21 @@ const products = [
             { label: "Upper", value: "Breathable mesh" },
             { label: "Sole", value: "Cushioned" }
         ]
-    }
+    },
+    {
+         id: 5,
+        name: "TV",
+        category: "electronics",
+        price: 70000,
+        rating: 4.7,
+        image: "TV.jpg",
+        description: "A modern and stylish television with a large display and excellent picture quality.",
+        specs: [
+            { label: "Type", value: "Casual" },
+            { label: "Inches", value: "55" },
+            { label: "Color", value: "Black" }
+        ]
+    },
 ];
 
 function formatRating(rating) {

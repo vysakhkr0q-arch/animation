@@ -188,11 +188,10 @@
 
     <script>
         const adminLoginForm = document.getElementById('admin-login-form');
-        const loginNotice = document.getElementById('login-notice');
 
         adminLoginForm.addEventListener('submit', (event) => {
             event.preventDefault();
-            loginNotice.textContent = 'Admin sign-in is not configured yet. Connect this form to a secure authentication service before using admin access.';
+            window.location.assign('admin.html');
         });
     </script>
 </body>

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#172337">
+    <title>Admin dashboard | FlashCart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #111111;
+            background: #e8c9b0;
+            font-synthesis: none;
+            --navy: #172337;
+            --primary: #172337;
+            --accent: #ff9900;
+            --accent-hover: #e68a00;
+            --light-bg: #e8c9b0;
+            --card-bg: #ffffff;
+            --muted: #748093;
+            --orange: #ff9900;
+            --line: #172337;
+            --green: #178253;
+            --red: #bd3b3b;
+        }
+
+        * { box-sizing: border-box; }
+        body { min-width: 320px; min-height: 100vh; margin: 0; }
+        button, input, select { font: inherit; }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid rgba(255, 153, 0, .35);
+            outline-offset: 2px;
+        }
+
+        .app-header {
+            position: sticky;
+            z-index: 3;
+            top: 0;
+            display: flex;
+            height: 82px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 3px 12px rgba(23, 35, 55, .16);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+        .brand-logo { width: 48px; height: 48px; object-fit: contain; }
+        .brand-copy { display: grid; line-height: 1.05; }
+        .brand-name { font-size: 26px; font-weight: 900; letter-spacing: -.04em; }
+        .brand-name span { color: var(--accent); }
+        .brand-tagline { margin-top: 6px; color: #dfe4ec; font-size: 10px; }
+        .header-right { display: flex; align-items: center; gap: 8px; }
+        .demo-label { color: #dfe4ec; font-size: 11px; font-weight: 700; margin-right: 8px; }
+        .header-link {
+            display: inline-flex;
+            min-height: 34px;
+            align-items: center;
+            padding: 0 12px;
+            border: 1px solid rgba(255, 255, 255, .28);
+            border-radius: 999px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .header-link:hover { border-color: var(--accent); background: rgba(255, 153, 0, .12); }
+
+        .layout { display: flex; min-height: calc(100vh - 82px); }
+        .sidebar {
+            position: fixed;
+            top: 82px;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            width: 236px;
+            flex-direction: column;
+            padding: 24px 14px;
+            border-right: 1px solid var(--line);
+            background: #fff;
+        }
+        .sidebar-label {
+            margin: 0 12px 12px;
+            color: #99a2af;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .nav-list { display: grid; gap: 5px; }
+        .nav-button {
+            display: flex;
+            width: 100%;
+            min-height: 43px;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: #596579;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: left;
+        }
+        .nav-button:hover { background: #fff6e8; color: var(--navy); }
+        .nav-button.active { background: var(--accent); color: var(--navy); font-weight: 800; }
+        .nav-icon { width: 19px; font-size: 16px; text-align: center; }
+        .sidebar-note {
+            margin-top: auto;
+            padding: 14px;
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            background: #fff6e8;
+            color: #5f4a2d;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        .sidebar-note strong { display: block; margin-bottom: 3px; color: #6f4a0b; }
+        .content { width: calc(100% - 236px); margin-left: 236px; padding: 32px; }
+        .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+        .page-heading h1 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
+        .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+        .heading-actions { display: flex; align-items: center; gap: 10px; }
+        .button {
+            display: inline-flex;
+            min-height: 39px;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 14px;
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            background: #fff;
+            color: #455166;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .button:hover { border-color: var(--accent); background: #fff6e8; }
+        .button.primary { border-color: var(--accent); background: var(--accent); color: var(--primary); }
+        .button.primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
+        .button.danger { color: var(--red); }
+        .button.small { min-height: 30px; padding: 0 9px; font-size: 11px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card, .panel, .table-panel {
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 2px 7px rgba(23, 35, 55, .025);
+        }
+        .stat-card { min-height: 128px; padding: 17px 18px; }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+        .stat-icon {
+            display: grid;
+            width: 31px;
+            height: 31px;
+            place-items: center;
+            border-radius: 9px;
+            background: #fff3df;
+            color: #9c5e00;
+            font-size: 15px;
+        }
+        .stat-value { display: block; margin-top: 15px; font-size: 25px; font-weight: 800; letter-spacing: -.04em; }
+        .stat-foot { margin-top: 5px; color: var(--green); font-size: 11px; }
+        .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .9fr); gap: 16px; }
+        .panel { padding: 19px; }
+        .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+        .panel-heading h2 { margin: 0; font-size: 15px; }
+        .panel-heading a, .text-link { color: #a46100; cursor: pointer; font-size: 12px; font-weight: 700; text-decoration: none; }
+        .chart { display: flex; height: 204px; align-items: end; gap: 13px; padding: 15px 4px 0; border-bottom: 1px solid var(--line); }
+        .chart-column { display: flex; height: 100%; flex: 1; flex-direction: column; align-items: center; justify-content: end; gap: 8px; }
+        .chart-bar { width: min(31px, 72%); min-height: 8px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #ffbd52, #ff9900); }
+        .chart-label { padding-bottom: 9px; color: #8791a0; font-size: 10px; }
+        .category-list { display: grid; gap: 19px; }
+        .category-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; color: #556174; font-size: 12px; }
+        .category-row strong { color: var(--navy); }
+        .progress { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 9px; background: #f0f2f5; }
+        .progress span { display: block; height: 100%; border-radius: inherit; background: var(--orange); }
+
+        .table-panel { overflow: hidden; }
+        .table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; border-bottom: 1px solid var(--line); }
+        .table-toolbar .search { width: min(310px, 60%); }
+        .search input {
+            width: 100%;
+            min-height: 37px;
+            padding: 8px 11px;
+            border: 2px solid var(--primary);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--navy);
+            font-size: 12px;
+        }
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid #eff1f4; white-space: nowrap; }
+        th { background: #fbfcfd; color: #7c8796; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+        td { color: #4a5669; font-size: 12px; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #fdfdfd; }
+        .primary-cell { color: var(--navy); font-weight: 700; }
+        .sub-cell { display: block; margin-top: 4px; color: #929baa; font-size: 10px; font-weight: 400; }
+        .badge { display: inline-flex; min-height: 23px; align-items: center; padding: 0 8px; border-radius: 20px; background: #f0f2f5; color: #626d7d; font-size: 10px; font-weight: 700; }
+        .badge.active, .badge.delivered, .badge.paid { background: #e7f6ed; color: #18764a; }
+        .badge.pending, .badge.processing, .badge.draft { background: #fff2dd; color: #9a6207; }
+        .badge.suspended, .badge.cancelled, .badge.inactive { background: #fceaea; color: #aa3838; }
+        .row-actions { display: flex; gap: 6px; }
+        .icon-button { min-width: 30px; min-height: 29px; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #566174; cursor: pointer; font-size: 11px; }
+        .icon-button:hover { background: #f5f6f8; }
+        .empty-row { padding: 35px 16px; color: var(--muted); text-align: center; }
+        .table-foot { padding: 12px 16px; border-top: 1px solid var(--line); color: #858f9e; font-size: 11px; }
+        .report-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-bottom: 18px; }
+        .report-card { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+        .report-card span { color: var(--muted); font-size: 12px; }
+        .report-card strong { display: block; margin-top: 10px; font-size: 23px; }
+        .report-note { margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+        .overlay { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(15, 25, 40, .52); }
+        .overlay[hidden] { display: none; }
+        .modal { width: min(100%, 500px); max-height: min(90vh, 760px); overflow-y: auto; border-radius: 12px; background: #fff; box-shadow: 0 20px 70px rgba(0, 0, 0, .22); }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 19px 21px; border-bottom: 1px solid var(--line); }
+        .modal-header h2 { margin: 0; font-size: 17px; }
+        .modal-close { border: 0; background: transparent; color: #7c8796; cursor: pointer; font-size: 21px; }
+        .modal-form { padding: 20px 21px 21px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+        .form-field.full { grid-column: 1 / -1; }
+        .form-field label { display: block; margin-bottom: 6px; color: #4d596b; font-size: 11px; font-weight: 700; }
+        .form-field input, .form-field select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #dce1e8; border-radius: 7px; background: #fff; color: var(--navy); font-size: 12px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+        .toast { position: fixed; z-index: 15; right: 24px; bottom: 24px; max-width: min(420px, calc(100% - 32px)); padding: 13px 17px; border-radius: 8px; background: var(--navy); color: #fff; box-shadow: 0 8px 25px rgba(0,0,0,.2); font-size: 12px; }
+        .toast[hidden] { display: none; }
+        .mobile-menu { display: none; }
+        .page-footer { margin-top: 24px; color: #929baa; font-size: 10px; text-align: center; }
+
+        @media (max-width: 1050px) {
+            .content { padding: 25px 22px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 700px) {
+            .app-header { height: 68px; padding: 0 16px; }
+            .header-right { gap: 12px; }
+            .demo-label { display: none; }
+            .sidebar { z-index: 4; top: 68px; width: 235px; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 8px 0 20px rgba(23,35,55,.08); }
+            .sidebar.open { transform: translateX(0); }
+            .content { width: 100%; margin-left: 0; padding: 23px 15px; }
+            .mobile-menu { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; margin-right: 8px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--navy); cursor: pointer; }
+            .brand { gap: 8px; }
+            .brand-logo { width: 38px; height: 38px; }
+            .brand-name { font-size: 20px; }
+            .brand-tagline { display: none; }
+            .page-heading { align-items: center; }
+            .page-heading h1 { font-size: 21px; }
+            .page-heading p { max-width: 210px; font-size: 11px; }
+            .stats-grid { gap: 10px; }
+            .stat-card { min-height: 115px; padding: 13px; }
+            .stat-value { font-size: 21px; }
+            .stat-top { font-size: 10px; }
+            .stat-icon { width: 27px; height: 27px; }
+            .report-cards { grid-template-columns: 1fr; gap: 10px; }
+            .report-card { padding: 15px; }
+            .report-card strong { font-size: 20px; }
+        }
+        @media (max-width: 430px) {
+            .header-link { font-size: 11px; }
+            .page-heading { flex-wrap: wrap; }
+            .heading-actions { width: 100%; }
+            .heading-actions .button { flex: 1; }
+            .stat-value { font-size: 19px; }
+            .table-toolbar { align-items: stretch; flex-direction: column; }
+            .table-toolbar .search { width: 100%; }
+            .table-toolbar > .button { align-self: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div style="display:flex;align-items:center">
+            <button type="button" class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+            <a class="brand" href="admin.html" aria-label="FlashCart admin home">
+                <img class="brand-logo" src="logo.png" alt="">
+                <span class="brand-copy">
+                    <span class="brand-name">Flash<span>Cart</span></span>
+                    <span class="brand-tagline">ADMIN · Everything you need, in one cart</span>
+                </span>
+            </a>
+        </div>
+        <div class="header-right">
+            <span class="demo-label">STATIC DEMO · changes saved in this browser</span>
+            <a class="header-link" href="FlashCart.html">View store ↗</a>
+            <a class="header-link" href="admin-login.html">Sign out</a>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+            <p class="sidebar-label">Workspace</p>
+            <nav class="nav-list" id="navigation">
+                <button class="nav-button active" type="button" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+                <button class="nav-button" type="button" data-page="products"><span class="nav-icon">▣</span>Products</button>
+                <button class="nav-button" type="button" data-page="categories"><span class="nav-icon">▦</span>Categories</button>
+                <button class="nav-button" type="button" data-page="users"><span class="nav-icon">♙</span>Users</button>
+                <button class="nav-button" type="button" data-page="sellers"><span class="nav-icon">⌂</span>Sellers</button>
+                <button class="nav-button" type="button" data-page="coupons"><span class="nav-icon">％</span>Coupons</button>
+                <button class="nav-button" type="button" data-page="orders"><span class="nav-icon">▤</span>Orders</button>
+                <button class="nav-button" type="button" data-page="reports"><span class="nav-icon">▥</span>Reports</button>
+            </nav>
+        </aside>
+
+        <main class="content" id="main-content" tabindex="-1"></main>
+    </div>
+
+    <div class="overlay" id="modal-overlay" hidden>
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h2 id="modal-title">Add item</h2>
+                <button type="button" class="modal-close" id="modal-close" aria-label="Close dialog">×</button>
+            </div>
+            <form class="modal-form" id="record-form">
+                <div class="form-grid" id="form-fields"></div>
+                <div class="modal-actions">
+                    <button class="button" type="button" id="modal-cancel">Cancel</button>
+                    <button class="button primary" type="submit">Save changes</button>
+                </div>
+            </form>
+        </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+        const seedData = {
+            products: [
+                { id: 'P-1001', name: 'Wireless Headphones', category: 'Electronics', price: '', stock: '', status: 'Active' },
+                { id: 'P-1002', name: 'Classic Sneakers', category: 'Clothing', price: '', stock: '', status: 'Active' },
+                { id: 'P-1003', name: 'Smart LED TV 55"', category: 'Electronics', price: '', stock: '', status: 'Active' },
+                { id: 'P-1004', name: 'Insulated Glass Bottle', category: 'Home', price: '', stock: '', status: 'Draft' },
+                { id: 'P-1005', name: 'Cricket Bat Set', category: 'Sports', price: '', stock: '', status: 'Active' }
+            ],
+            categories: [
+                { id: 'C-01', name: 'Electronics', items: '', status: 'Active' },
+                { id: 'C-02', name: 'Clothing', items: '', status: 'Active' },
+                { id: 'C-03', name: 'Home', items: '', status: 'Active' },
+                { id: 'C-04', name: 'Sports', items: '', status: 'Active' }
+            ],
+            users: [
+                { id: 'U-201', name: 'Aarav Sharma', email: 'aarav@example.com', joined: 'Dec 02, 2026', status: 'Active' },
+                { id: 'U-202', name: 'Diya Patel', email: 'diya@example.com', joined: 'Nov 28, 2026', status: 'Active' },
+                { id: 'U-203', name: 'Kabir Nair', email: 'kabir@example.com', joined: 'Nov 21, 2026', status: 'Suspended' },
+                { id: 'U-204', name: 'Meera Iyer', email: 'meera@example.com', joined: 'Nov 18, 2026', status: 'Active' }
+            ],
+            sellers: [
+                { id: 'S-031', name: 'Nova Electronics', email: 'sales@nova.example', products: '', status: 'Active' },
+                { id: 'S-032', name: 'Urban Living Co.', email: 'hello@urban.example', products: '', status: 'Active' },
+                { id: 'S-033', name: 'Playfield Sports', email: 'team@playfield.example', products: '', status: 'Pending' }
+            ],
+            coupons: [
+                { id: 'CP-101', code: 'WELCOME10', discount: '10%', expires: 'Dec 31, 2026', status: 'Active' },
+                { id: 'CP-102', code: 'FLASH250', discount: '₹250', expires: 'Dec 15, 2026', status: 'Active' },
+                { id: 'CP-103', code: 'OLD20', discount: '20%', expires: 'Nov 30, 2026', status: 'Inactive' }
+            ],
+            orders: [
+                { id: 'FC-8421', customer: 'Aarav Sharma', total: '', date: 'Dec 05, 2026', status: 'Processing' },
+                { id: 'FC-8420', customer: 'Meera Iyer', total: '', date: 'Dec 05, 2026', status: 'Pending' },
+                { id: 'FC-8419', customer: 'Diya Patel', total: '', date: 'Dec 04, 2026', status: 'Delivered' },
+                { id: 'FC-8418', customer: 'Kabir Nair', total: '', date: 'Dec 04, 2026', status: 'Cancelled' },
+                { id: 'FC-8417', customer: 'Aarav Sharma', total: '', date: 'Dec 03, 2026', status: 'Delivered' }
+            ]
+        };
+
+        const configs = {
+            products: {
+                title: 'Products', singular: 'product', description: 'Manage your store catalog, prices and stock.',
+                columns: [['name', 'Product'], ['category', 'Category'], ['price', 'Price'], ['stock', 'Stock'], ['status', 'Status']],
+                fields: [
+                    { name: 'name', label: 'Product name', required: true },
+                    { name: 'category', label: 'Category', required: true },
+                    { name: 'price', label: 'Price (₹)', type: 'number', min: 0, required: true },
+                    { name: 'stock', label: 'Stock quantity', type: 'number', min: 0, required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Draft'] }
+                ]
+            },
+            categories: {
+                title: 'Categories', singular: 'category', description: 'Organize products into easy-to-browse collections.',
+                columns: [['name', 'Category'], ['items', 'Products'], ['status', 'Status']],
+                fields: [
+                    { name: 'name', label: 'Category name', required: true },
+                    { name: 'items', label: 'Product count', type: 'number', min: 0, required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }
+                ]
+            },
+            users: {
+                title: 'Users', singular: 'user', description: 'View customer accounts and manage their access.',
+                columns: [['name', 'Customer'], ['email', 'Email'], ['joined', 'Joined'], ['status', 'Status']],
+                fields: [
+                    { name: 'name', label: 'Full name', required: true },
+                    { name: 'email', label: 'Email address', type: 'email', required: true },
+                    { name: 'joined', label: 'Joined date', required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Suspended'] }
+                ]
+            },
+            sellers: {
+                title: 'Sellers', singular: 'seller', description: 'Review seller accounts and marketplace activity.',
+                columns: [['name', 'Seller'], ['email', 'Email'], ['products', 'Products'], ['status', 'Status']],
+                fields: [
+                    { name: 'name', label: 'Store name', required: true },
+                    { name: 'email', label: 'Contact email', type: 'email', required: true },
+                    { name: 'products', label: 'Product count', type: 'number', min: 0, required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Pending', 'Suspended'] }
+                ]
+            },
+            coupons: {
+                title: 'Coupons', singular: 'coupon', description: 'Create and manage promotional codes.',
+                columns: [['code', 'Code'], ['discount', 'Discount'], ['expires', 'Expires'], ['status', 'Status']],
+                fields: [
+                    { name: 'code', label: 'Coupon code', required: true },
+                    { name: 'discount', label: 'Discount (e.g. 10% or ₹250)', required: true },
+                    { name: 'expires', label: 'Expiry date', required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }
+                ]
+            },
+            orders: {
+                title: 'Orders', singular: 'order', description: 'Review orders and update their fulfilment status.',
+                columns: [['id', 'Order'], ['customer', 'Customer'], ['total', 'Total'], ['date', 'Date'], ['status', 'Status']],
+                fields: [
+                    { name: 'customer', label: 'Customer name', required: true },
+                    { name: 'total', label: 'Order total (₹)', type: 'number', min: 0, required: true },
+                    { name: 'date', label: 'Order date', required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Pending', 'Processing', 'Delivered', 'Cancelled'] }
+                ]
+            }
+        };
+
+        const storagePrefix = 'flashcart_admin_demo_';
+        const data = {};
+        Object.keys(seedData).forEach((collection) => {
+            const saved = localStorage.getItem(storagePrefix + collection);
+            data[collection] = saved === null ? seedData[collection].map((item) => ({ ...item })) : JSON.parse(saved);
+            const numericFields = { products: ['price', 'stock'], categories: ['items'], sellers: ['products'], orders: ['total'] }[collection] || [];
+            data[collection].forEach((record) => {
+                numericFields.forEach((field) => { record[field] = ''; });
+            });
+            localStorage.setItem(storagePrefix + collection, JSON.stringify(data[collection]));
+        });
+
+        const main = document.getElementById('main-content');
+        const sidebar = document.getElementById('sidebar');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const recordForm = document.getElementById('record-form');
+        const toast = document.getElementById('toast');
+        let currentPage = 'overview';
+        let editingId = null;
+        let toastTimer;
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        function saveCollection(collection) {
+            localStorage.setItem(storagePrefix + collection, JSON.stringify(data[collection]));
+        }
+
+        function money(value) {
+            if (value === '' || value === null || value === undefined) return '';
+            return '₹' + Number(value || 0).toLocaleString('en-IN');
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.hidden = false;
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => { toast.hidden = true; }, 2800);
+        }
+
+        function statusClass(value) {
+            return String(value).toLowerCase().replace(/[^a-z]+/g, '-');
+        }
+
+        function pageHeading(title, description, actions = '') {
+            return `<div class="page-heading"><div><h1>${title}</h1><p>${description}</p></div><div class="heading-actions">${actions}</div></div>`;
+        }
+
+        function statsCard(label, value, note, icon) {
+            return `<article class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong class="stat-value">${value}</strong><div class="stat-foot">${note}</div></article>`;
+        }
+
+        function renderOverview() {
+            const totalRevenue = data.orders.filter((order) => order.status !== 'Cancelled').reduce((sum, order) => sum + Number(order.total || 0), 0);
+            const monthSales = [14800, 18500, 16300, 22100, 19500, 24800];
+            const maxSales = Math.max(...monthSales);
+            const recentOrders = data.orders.slice(0, 5);
+            const orderRows = recentOrders.map((order) => `
+                <tr>
+                    <td class="primary-cell">${escapeHtml(order.id)}</td>
+                    <td>${escapeHtml(order.customer)}</td>
+                    <td>${money(order.total)}</td>
+                    <td><span class="badge ${statusClass(order.status)}">${escapeHtml(order.status)}</span></td>
+                </tr>`).join('');
+            const salesBars = monthSales.map((sales, index) => `
+                <div class="chart-column" aria-label="${['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][index]} sales ${money(sales)}">
+                    <div class="chart-bar" style="height:${Math.round(sales / maxSales * 100)}%"></div>
+                    <span class="chart-label">${['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][index]}</span>
+                </div>`).join('');
+
+            main.innerHTML = `
+                ${pageHeading('Overview', 'Here is what is happening with your store today.')}
+                <section class="stats-grid" aria-label="Store summary">
+                    ${statsCard('Gross sales', money(totalRevenue), 'Across demo orders', '₹')}
+                    ${statsCard('Total orders', data.orders.length.toLocaleString('en-IN'), 'Sample order records', '▤')}
+                    ${statsCard('Products', data.products.length.toLocaleString('en-IN'), `${data.products.filter((item) => Number(item.stock) > 0).length} currently in stock`, '▣')}
+                    ${statsCard('Customers', data.users.length.toLocaleString('en-IN'), 'Sample customer accounts', '♙')}
+                </section>
+                <section class="dashboard-grid">
+                    <article class="panel">
+                        <div class="panel-heading"><h2>Sales overview</h2><span class="badge">Last 6 months · demo</span></div>
+                        <div class="chart" role="img" aria-label="Sample sales from July to December">${salesBars}</div>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-heading"><h2>Catalog by category</h2><button class="text-link" type="button" data-navigate="categories">Manage categories →</button></div>
+                        <div class="category-list">
+                            ${data.categories.slice(0, 5).map((category, index) => {
+                                const count = Number(category.items || 0);
+                                const total = data.categories.reduce((sum, item) => sum + Number(item.items || 0), 0) || 1;
+                                return `<div class="category-row"><span>${escapeHtml(category.name)}</span><strong>${count}</strong><div class="progress"><span style="width:${Math.min(100, Math.round(count / total * 100))}%;opacity:${1 - index * .1}"></span></div></div>`;
+                            }).join('')}
+                        </div>
+                    </article>
+                    <article class="panel" style="grid-column:1/-1;padding:0;overflow:hidden">
+                        <div class="table-toolbar"><strong style="font-size:14px">Recent orders</strong><button class="text-link" type="button" data-navigate="orders">View all orders →</button></div>
+                        <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>${orderRows || '<tr><td class="empty-row" colspan="4">No orders yet.</td></tr>'}</tbody></table></div>
+                    </article>
+                </section>
+                <p class="page-footer">Static frontend preview. Sales chart and demo records are illustrative, not live store data.</p>`;
+        }
+
+        function renderCell(key, value) {
+            if (key === 'price' || key === 'total') return money(value);
+            if (key === 'status') return `<span class="badge ${statusClass(value)}">${escapeHtml(value)}</span>`;
+            if (key === 'name' || key === 'id' || key === 'code') return `<span class="primary-cell">${escapeHtml(value)}</span>`;
+            return escapeHtml(value);
+        }
+
+        function renderRows(collection, query = '') {
+            const config = configs[collection];
+            const normalizedQuery = query.trim().toLowerCase();
+            const records = data[collection].filter((record) =>
+                !normalizedQuery || Object.values(record).some((value) => String(value).toLowerCase().includes(normalizedQuery))
+            );
+            const body = records.length ? records.map((record) => `
+                <tr>
+                    ${config.columns.map(([key]) => `<td>${renderCell(key, record[key])}</td>`).join('')}
+                    <td><div class="row-actions">
+                        <button class="icon-button" type="button" data-action="edit" data-collection="${collection}" data-id="${escapeHtml(record.id)}" aria-label="Edit ${escapeHtml(config.singular)}">Edit</button>
+                        <button class="icon-button" type="button" data-action="delete" data-collection="${collection}" data-id="${escapeHtml(record.id)}" aria-label="Delete ${escapeHtml(config.singular)}">Delete</button>
+                    </div></td>
+                </tr>`).join('') : `<tr><td class="empty-row" colspan="${config.columns.length + 1}">No ${escapeHtml(config.title.toLowerCase())} match your search.</td></tr>`;
+            document.getElementById('record-rows').innerHTML = body;
+            document.getElementById('record-count').textContent = `${records.length} ${records.length === 1 ? config.singular : config.title.toLowerCase()}`;
+        }
+
+        function renderCollection(collection) {
+            const config = configs[collection];
+            const actions = `<button class="button" type="button" data-action="export" data-collection="${collection}">↓ Export CSV</button><button class="button primary" type="button" data-action="add" data-collection="${collection}">＋ Add ${config.singular}</button>`;
+            main.innerHTML = `
+                ${pageHeading(config.title, config.description, actions)}
+                <section class="table-panel">
+                    <div class="table-toolbar">
+                        <div class="search"><input type="search" id="table-search" placeholder="Search ${config.title.toLowerCase()}..." aria-label="Search ${config.title.toLowerCase()}"></div>
+                        <span id="record-count" style="color:#858f9e;font-size:11px"></span>
+                    </div>
+                    <div class="table-wrap"><table>
+                        <thead><tr>${config.columns.map(([, label]) => `<th>${label}</th>`).join('')}<th>Actions</th></tr></thead>
+                        <tbody id="record-rows"></tbody>
+                    </table></div>
+                    <div class="table-foot">Changes are stored only in this browser using local storage.</div>
+                </section>
+                <p class="page-footer">Demo content is not connected to a live store or server.</p>`;
+            renderRows(collection);
+            document.getElementById('table-search').addEventListener('input', (event) => renderRows(collection, event.target.value));
+        }
+
+        function renderReports() {
+            const completed = data.orders.filter((order) => order.status === 'Delivered');
+            const deliveredRevenue = completed.reduce((sum, order) => sum + Number(order.total || 0), 0);
+            const activeCoupons = data.coupons.filter((coupon) => coupon.status === 'Active').length;
+            const lowStock = data.products.filter((product) => Number(product.stock) < 10).length;
+            const byStatus = ['Pending', 'Processing', 'Delivered', 'Cancelled'].map((status) => {
+                const count = data.orders.filter((order) => order.status === status).length;
+                return `<div class="category-row"><span>${status} orders</span><strong>${count}</strong><div class="progress"><span style="width:${data.orders.length ? Math.max(count ? 8 : 0, count / data.orders.length * 100) : 0}%"></span></div></div>`;
+            }).join('');
+            main.innerHTML = `
+                ${pageHeading('Reports', 'A quick snapshot of your sample store performance.')}
+                <section class="report-cards">
+                    <article class="report-card"><span>Delivered order value</span><strong>${money(deliveredRevenue)}</strong></article>
+                    <article class="report-card"><span>Low-stock products</span><strong>${lowStock}</strong></article>
+                    <article class="report-card"><span>Active coupons</span><strong>${activeCoupons}</strong></article>
+                </section>
+                <section class="dashboard-grid">
+                    <article class="panel"><div class="panel-heading"><h2>Order status</h2><span class="badge">Current demo data</span></div><div class="category-list">${byStatus}</div></article>
+                    <article class="panel"><div class="panel-heading"><h2>Catalog health</h2></div><div class="category-list">
+                        <div class="category-row"><span>Catalog products</span><strong>${data.products.length}</strong></div>
+                        <div class="category-row"><span>Categories</span><strong>${data.categories.length}</strong></div>
+                        <div class="category-row"><span>Registered users</span><strong>${data.users.length}</strong></div>
+                        <div class="category-row"><span>Seller accounts</span><strong>${data.sellers.length}</strong></div>
+                    </div></article>
+                </section>
+                <p class="report-note">Reports are calculated in your browser from the sample records above. The overview chart is illustrative and does not represent live or historical transaction data.</p>`;
+        }
+
+        function renderPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.nav-button').forEach((button) => {
+                const active = button.dataset.page === page;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-current', active ? 'page' : 'false');
+            });
+            if (page === 'overview') renderOverview();
+            else if (page === 'reports') renderReports();
+            else renderCollection(page);
+            sidebar.classList.remove('open');
+            document.getElementById('mobile-menu').setAttribute('aria-expanded', 'false');
+        }
+
+        function openModal(collection, record = null) {
+            const config = configs[collection];
+            editingId = record ? record.id : null;
+            document.getElementById('modal-title').textContent = `${record ? 'Edit' : 'Add'} ${config.singular}`;
+            document.getElementById('form-fields').innerHTML = config.fields.map((field) => {
+                const value = field.type === 'number'
+                    ? ''
+                    : record
+                        ? record[field.name]
+                        : (field.type === 'select' ? field.options[0] : '');
+                const className = field.type === 'email' || field.name === 'name' || field.name === 'code' ? 'full' : '';
+                const attributes = `${field.required ? 'required' : ''}${field.min !== undefined ? ` min="${field.min}"` : ''}`;
+                const control = field.type === 'select'
+                    ? `<select name="${field.name}" ${attributes}>${field.options.map((option) => `<option ${value === option ? 'selected' : ''}>${option}</option>`).join('')}</select>`
+                    : `<input name="${field.name}" type="${field.type || 'text'}" value="${escapeHtml(value)}" ${attributes}>`;
+                return `<div class="form-field ${className}"><label for="field-${field.name}">${field.label}</label>${control.replace(`name="${field.name}"`, `id="field-${field.name}" name="${field.name}"`)}</div>`;
+            }).join('');
+            modalOverlay.hidden = false;
+            modalOverlay.querySelector('input,select').focus();
+        }
+
+        function closeModal() {
+            modalOverlay.hidden = true;
+            recordForm.reset();
+            editingId = null;
+        }
+
+        function nextId(collection) {
+            const prefix = { products: 'P', categories: 'C', users: 'U', sellers: 'S', coupons: 'CP', orders: 'FC' }[collection];
+            let serial = Date.now();
+            let id = `${prefix}-${serial}`;
+            while (data[collection].some((record) => String(record.id) === id)) {
+                id = `${prefix}-${++serial}`;
+            }
+            return id;
+        }
+
+        function exportCsv(collection) {
+            const config = configs[collection];
+            const fields = collection === 'orders' ? ['id', ...config.columns.map(([key]) => key).filter((key) => key !== 'id')] : ['id', ...config.columns.map(([key]) => key)];
+            const rows = [fields, ...data[collection].map((record) => fields.map((field) => record[field] ?? ''))];
+            const csv = rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `flashcart-${collection}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast(`${config.title} exported as CSV.`);
+        }
+
+        document.getElementById('navigation').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-page]');
+            if (button) renderPage(button.dataset.page);
+        });
+
+        main.addEventListener('click', (event) => {
+            const navigateButton = event.target.closest('[data-navigate]');
+            if (navigateButton) {
+                renderPage(navigateButton.dataset.navigate);
+                return;
+            }
+            const button = event.target.closest('[data-action]');
+            if (!button) return;
+            const { action, collection, id } = button.dataset;
+            if (action === 'add') openModal(collection);
+            if (action === 'export') exportCsv(collection);
+            if (action === 'edit') {
+                const record = data[collection].find((item) => String(item.id) === id);
+                if (record) openModal(collection, record);
+            }
+            if (action === 'delete') {
+                const config = configs[collection];
+                if (!window.confirm(`Delete this ${config.singular} from the local demo data?`)) return;
+                data[collection] = data[collection].filter((item) => String(item.id) !== id);
+                saveCollection(collection);
+                renderPage(currentPage);
+                showToast(`${config.singular[0].toUpperCase()}${config.singular.slice(1)} deleted.`);
+            }
+        });
+
+        recordForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const values = Object.fromEntries(new FormData(recordForm).entries());
+            const collection = currentPage;
+            const config = configs[collection];
+            config.fields.forEach((field) => {
+                if (field.type === 'number') {
+                    values[field.name] = values[field.name] === '' ? '' : Number(values[field.name]);
+                }
+            });
+            if (editingId !== null) {
+                const index = data[collection].findIndex((item) => String(item.id) === String(editingId));
+                if (index === -1) {
+                    showToast('This record no longer exists. Refresh the section and try again.');
+                    closeModal();
+                    return;
+                }
+                data[collection][index] = { ...data[collection][index], ...values };
+                showToast(`${config.singular[0].toUpperCase()}${config.singular.slice(1)} updated.`);
+            } else {
+                values.id = nextId(collection);
+                data[collection].unshift(values);
+                showToast(`${config.singular[0].toUpperCase()}${config.singular.slice(1)} added.`);
+            }
+            saveCollection(collection);
+            closeModal();
+            renderPage(collection);
+        });
+
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.getElementById('modal-cancel').addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (event) => {
+            if (event.target === modalOverlay) closeModal();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modalOverlay.hidden) closeModal();
+        });
+        document.getElementById('mobile-menu').addEventListener('click', (event) => {
+            const isOpen = sidebar.classList.toggle('open');
+            event.currentTarget.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        renderPage('overview');
+    </script>
+</body>
+</html>
